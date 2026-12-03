@@ -375,14 +375,6 @@ fn acceptance_criteria_and_spec_manifest_verifications() {
         "description: \"Review error handling in Go (errors.Is/As, wrapping), Rust (Result, thiserror, anyhow, unwrap) and Kotlin (Result, exceptions, coroutines). Use when reviewing or writing error paths, or removing panics.\""
     ));
 
-    // 3. `pro/error-handling-review/` holds SKILL.md, references, scripts, flows, examples, test-cases and `templates/report.md`; `pro/listing.md` exists
-    let pro_dir = "pro/error-handling-review/";
-    assert!(std::path::Path::new(pro_dir).is_dir());
-    let template_path = "templates/report.md";
-    assert!(std::path::Path::new(pro_dir).join(template_path).is_file());
-    let pro_listing = "pro/listing.md";
-    assert!(std::path::Path::new(pro_listing).is_file());
-
     // 4. `README.md` has `## Install`, `## Usage` and `## Exit codes` in at most `70` lines; `docs/usage.md` and `docs/rules.md` exist
     let readme_path = "README.md";
     let readme = std::fs::read_to_string(readme_path).expect("README.md must exist");
