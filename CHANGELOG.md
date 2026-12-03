@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `error-handling-review` (`SK018-R01`..`SK018-R15`) static analyser for Go, Rust, and Kotlin with JSON/Markdown output, fixtures, Lite skill, and Pro skill pack.
 - Initial project structure from the factory utility template.

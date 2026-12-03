@@ -1,24 +1,19 @@
-# Security notes
+# Security Model
 
-## Threat model
+## Threat Model
 
-`trysac-error-handling-review` is a pure library without I/O. The main risks are:
+`error-handling-review` analyzes untrusted source trees locally. The tool is designed to prevent resource exhaustion and output injection.
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `Cargo.lock` with crates.io checksums and `--locked` builds, `cargo-audit` (RustSec) and
-  OSV-Scanner in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: memory unsafety, disabled TLS verification, command injection. Mitigation:
-  `unsafe_code = "forbid"` in `Cargo.toml`, clippy with `-D warnings`, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never panic on input; never spawn a shell with untrusted data.
+## Defended
 
-## Publishing
+- **Arbitrary Code Execution**: The tool strictly parses source files as text; it never invokes compilers, macros, or external build processes.
+- **Resource Exhaustion**: Protection against oversized files or deep directory traversal using hard limits:
+  - `MAX_SOURCE_BYTES` = 2 MiB per file.
+  - `MAX_DIRECTORY_DEPTH` = 32.
+  - `MAX_SCANNED_FILES` = 4096.
+- **Output Injection**: All findings, file paths, and snippets are escaped for JSON or Markdown rendering to prevent injection attacks.
 
-Releases are git tags; publishing to crates.io needs a registry token, which is never stored in the
-repository.
+## Not defended
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- **Malicious Source Content**: The tool does not perform malware analysis; it assumes the file content is benign code to be reviewed.
+- **Symbolic Link Loops**: While directory depth is limited, symlink-based infinite recursion in filesystems is not explicitly resolved beyond the depth limit.
