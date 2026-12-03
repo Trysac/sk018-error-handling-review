@@ -1,42 +1,36 @@
 # error-handling-review
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk018-error-handling-review/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk018-error-handling-review/actions/workflows/ci.yml)
-
-Review error handling in Go (errors.Is/As, wrapping), Rust (Result, thiserror, anyhow, unwrap) and Kotlin (Result, exceptions, coroutines)
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Deterministic static analysis of error handling in Go, Rust, and Kotlin. It identifies common anti-patterns like discarded errors, incorrect wrapping, and unsafe unwrap calls to improve system reliability.
 
 ## Install
 
-```sh
-cargo add trysac-error-handling-review --git https://github.com/Trysac/sk018-error-handling-review
-```
+Build from source using Cargo:
 
-Requires Rust 1.88 or newer. No dependencies outside the standard library.
+```sh
+cargo build --release
+```
 
 ## Usage
 
+Use the CLI to scan source files:
+
 ```rust
-use error_handling_review::{Error, normalize};
+use error_handling_review::{Format, run_cli};
 
-// normalize trims surrounding whitespace and lower-cases the text.
-assert_eq!(normalize("  Hello World ").as_deref(), Ok("hello world"));
-
-// Blank input is rejected explicitly instead of returning an empty string.
-assert_eq!(error_handling_review::normalize("   "), Err(Error::Blank));
+let response = run_cli(&[
+    "errreview", "scan", "tests/fixtures/go_r01_positive.go", "--format", "md",
+]);
+assert_eq!(response.exit_code, 1);
+assert!(response.output.contains("SK018-R01"));
+assert_eq!(Format::Markdown.as_str(), "md");
 ```
 
-## Documentation
+## Exit codes
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+| Code | Meaning |
+|---|---|
+| `0` | No findings matching the failure threshold |
+| `1` | One or more findings met the configured failure threshold |
+| `2` | Usage error, invalid flags, or unreadable input path |
 
-## License
-
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+See [docs/SECURITY.md](docs/SECURITY.md) for threat model and limitations.
