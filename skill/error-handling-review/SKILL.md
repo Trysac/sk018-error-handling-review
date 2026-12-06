@@ -1,6 +1,8 @@
 ---
 name: error-handling-review
 description: "Review error handling in Go (errors.Is/As, wrapping), Rust (Result, thiserror, anyhow, unwrap) and Kotlin (Result, exceptions, coroutines). Use when reviewing or writing error paths, or removing panics."
+metadata:
+  version: "1.0.0"
 ---
 
 # Error Handling Review (Lite)
@@ -13,6 +15,14 @@ Review Go, Rust, and Kotlin source files to eliminate swallowed errors, broken e
 - The user asks whether to use `errors.Is` / `errors.As` vs `==` or type assertions in Go.
 - The user wants to remove `.unwrap()` / `.expect()` in Rust or choose between `thiserror` and `anyhow`.
 - The user wants to audit `catch` blocks, `runCatching`, or coroutines cancellation in Kotlin.
+
+## When NOT to use
+
+- Retries, timeouts and fallbacks across service boundaries: use resilience-review.
+- Languages other than Go, Rust and Kotlin: the rules target those three.
+- Deadlocks or goroutine leaks hidden behind error paths: use concurrency-review.
+- Personal data leaking through error messages or logs: use pii-in-logs-review.
+- Production incidents already happening: follow an incident runbook such as llm-incident-runbook or sre-runbooks-slo, then review the code.
 
 ## Agent Flow
 
